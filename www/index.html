@@ -18,16 +18,26 @@
   </header>
 
   <main>
-    <section class="summary">
-      <div class="card stat">
-        <span class="label">Hari ini</span>
-        <strong id="totalToday">Rp 0</strong>
-      </div>
-      <div class="card stat stat-primary">
-        <span class="label">Bulan ini</span>
-        <strong id="totalMonth">Rp 0</strong>
+    <section class="hero">
+      <span class="label">Saldo bulan ini</span>
+      <strong id="balanceMonth">Rp 0</strong>
+      <div class="hero-row">
+        <div><span class="label">↓ Pemasukan</span><b id="incomeMonth">Rp 0</b></div>
+        <div><span class="label">↑ Pengeluaran</span><b id="totalMonth">Rp 0</b></div>
       </div>
     </section>
+
+    <section class="summary">
+      <div class="card stat">
+        <span class="label">Masuk hari ini</span>
+        <strong id="incomeToday">Rp 0</strong>
+      </div>
+      <div class="card stat">
+        <span class="label">Keluar hari ini</span>
+        <strong id="totalToday">Rp 0</strong>
+      </div>
+    </section>
+    <p class="hint total-all">Saldo keseluruhan: <b id="balanceAll">Rp 0</b></p>
 
     <section class="month-bar">
       <button id="btnPrevMonth" class="icon-btn" type="button" aria-label="Bulan sebelumnya">‹</button>
@@ -36,8 +46,12 @@
     </section>
 
     <section class="card">
-      <h2>Pengeluaran per kategori</h2>
-      <div id="chartEmpty" class="empty">Belum ada pengeluaran di bulan ini.</div>
+      <h2>Grafik per kategori</h2>
+      <div id="chartType" class="segment">
+        <button type="button" data-value="expense">Pengeluaran</button>
+        <button type="button" data-value="income">Pemasukan</button>
+      </div>
+      <div id="chartEmpty" class="empty"></div>
       <div id="chartArea" class="chart-area" hidden>
         <div class="chart-box">
           <canvas id="categoryChart" aria-label="Grafik donat kategori" role="img"></canvas>
@@ -52,13 +66,18 @@
 
     <section>
       <h2>Riwayat</h2>
+      <div id="historyFilter" class="segment">
+        <button type="button" data-value="all">Semua</button>
+        <button type="button" data-value="income">Masuk</button>
+        <button type="button" data-value="expense">Keluar</button>
+      </div>
       <input id="search" class="input" type="search" placeholder="🔍 Cari catatan..." autocomplete="off">
       <p id="searchInfo" class="hint" hidden></p>
       <div id="history"></div>
     </section>
   </main>
 
-  <button id="btnAdd" class="fab" type="button" aria-label="Tambah pengeluaran">+</button>
+  <button id="btnAdd" class="fab" type="button" aria-label="Tambah transaksi">+</button>
 
   <!-- Form tambah / edit -->
   <div id="formSheet" class="overlay" hidden>
@@ -66,6 +85,11 @@
       <div class="sheet-head">
         <h2 id="formTitle">Tambah Pengeluaran</h2>
         <button class="icon-btn" type="button" data-close aria-label="Tutup">✕</button>
+      </div>
+
+      <div id="formType" class="segment">
+        <button type="button" data-value="expense">↑ Pengeluaran</button>
+        <button type="button" data-value="income">↓ Pemasukan</button>
       </div>
 
       <label class="field-label" for="amount">Nominal</label>

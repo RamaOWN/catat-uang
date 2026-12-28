@@ -67,7 +67,7 @@ public class EdgeToEdgePlugin extends Plugin {
     @PluginMethod
     public void setTheme(PluginCall call) {
         boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
-        String background = call.getString("background", dark ? "#0f1412" : "#f4f6f5");
+        String background = call.getString("background", dark ? "#050505" : "#f2f2f2");
         getActivity().runOnUiThread(() -> {
             Window window = getActivity().getWindow();
             WindowInsetsControllerCompat controller =
