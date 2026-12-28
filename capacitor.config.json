@@ -1,0 +1,10 @@
+{
+  "appId": "com.pribadi.catatuang",
+  "appName": "Catat Uang",
+  "webDir": "www",
+  "backgroundColor": "#f4f6f5",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable",
+    "allowMixedContent": false
+  }
+}

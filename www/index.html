@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="color-scheme" content="light dark">
+  <title>Catat Uang</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="appbar">
+    <h1>Catat Uang</h1>
+    <div class="appbar-actions">
+      <button id="btnTheme" class="icon-btn" type="button" aria-label="Ganti tema">🌙</button>
+      <button id="btnData" class="icon-btn" type="button" aria-label="Backup dan restore">💾</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary">
+      <div class="card stat">
+        <span class="label">Hari ini</span>
+        <strong id="totalToday">Rp 0</strong>
+      </div>
+      <div class="card stat stat-primary">
+        <span class="label">Bulan ini</span>
+        <strong id="totalMonth">Rp 0</strong>
+      </div>
+    </section>
+
+    <section class="month-bar">
+      <button id="btnPrevMonth" class="icon-btn" type="button" aria-label="Bulan sebelumnya">‹</button>
+      <select id="monthFilter" aria-label="Filter bulan"></select>
+      <button id="btnNextMonth" class="icon-btn" type="button" aria-label="Bulan berikutnya">›</button>
+    </section>
+
+    <section class="card">
+      <h2>Pengeluaran per kategori</h2>
+      <div id="chartEmpty" class="empty">Belum ada pengeluaran di bulan ini.</div>
+      <div id="chartArea" class="chart-area" hidden>
+        <div class="chart-box">
+          <canvas id="categoryChart" aria-label="Grafik donat kategori" role="img"></canvas>
+          <div class="chart-center">
+            <span>Total</span>
+            <strong id="chartTotal">Rp 0</strong>
+          </div>
+        </div>
+        <ul id="legend" class="legend"></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Riwayat</h2>
+      <input id="search" class="input" type="search" placeholder="🔍 Cari catatan..." autocomplete="off">
+      <p id="searchInfo" class="hint" hidden></p>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <button id="btnAdd" class="fab" type="button" aria-label="Tambah pengeluaran">+</button>
+
+  <!-- Form tambah / edit -->
+  <div id="formSheet" class="overlay" hidden>
+    <form id="form" class="sheet" novalidate>
+      <div class="sheet-head">
+        <h2 id="formTitle">Tambah Pengeluaran</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Tutup">✕</button>
+      </div>
+
+      <label class="field-label" for="amount">Nominal</label>
+      <div class="amount-wrap">
+        <span>Rp</span>
+        <input id="amount" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+
+      <span class="field-label">Kategori</span>
+      <div id="categories" class="categories" role="radiogroup"></div>
+
+      <label class="field-label" for="note">Catatan (opsional)</label>
+      <input id="note" class="input" type="text" maxlength="100" placeholder="mis. makan siang" autocomplete="off">
+
+      <label class="field-label" for="date">Tanggal</label>
+      <input id="date" class="input" type="date">
+
+      <p id="formError" class="error" role="alert" hidden></p>
+
+      <div class="actions">
+        <button id="btnDelete" class="btn btn-danger" type="button" hidden>Hapus</button>
+        <button class="btn btn-primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Backup & restore -->
+  <div id="dataSheet" class="overlay" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Data &amp; Backup</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Tutup">✕</button>
+      </div>
+      <p id="dataInfo" class="hint"></p>
+      <button id="btnExportJson" class="btn btn-block" type="button">📦 Export JSON (backup penuh)</button>
+      <button id="btnExportCsv" class="btn btn-block" type="button">📊 Export CSV (untuk Excel)</button>
+      <button id="btnImport" class="btn btn-block" type="button">♻️ Import JSON (restore)</button>
+      <input id="fileInput" type="file" accept=".json,application/json" hidden>
+      <p class="hint">Data hanya tersimpan di HP ini. Menghapus aplikasi atau "Hapus data" akan menghilangkannya, jadi lakukan backup secara rutin.</p>
+    </div>
+  </div>
+
+  <!-- Dialog konfirmasi -->
+  <div id="dialog" class="overlay overlay-center" hidden>
+    <div class="dialog" role="alertdialog" aria-labelledby="dialogTitle">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText"></p>
+      <div id="dialogButtons" class="actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
