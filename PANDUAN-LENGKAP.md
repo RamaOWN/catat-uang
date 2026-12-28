@@ -34,7 +34,7 @@ catat-uang/
 ```json
 {
   "name": "catat-uang",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Pencatat pemasukan dan pengeluaran pribadi, 100% offline",
   "private": true,
   "engines": {
@@ -161,6 +161,7 @@ www/vendor/*.js
   "appId": "com.pribadi.catatuang",
   "appName": "Catat Uang",
   "webDir": "www",
+  "loggingBehavior": "debug",
   "backgroundColor": "#f2f2f2",
   "android": {
     "adjustMarginsForEdgeToEdge": "disable",
@@ -337,10 +338,11 @@ www/vendor/*.js
   --text: #0a0a0a;
   --muted: #555555;
   --glass: linear-gradient(145deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .38));
-  --glass-strong: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(236, 236, 236, .88));
+  --bar: rgba(248, 248, 248, .95);
+  --glass-strong: linear-gradient(160deg, #ffffff, #ececec);
   --edge: rgba(255, 255, 255, .9);
   --line: rgba(0, 0, 0, .10);
-  --shadow: 0 8px 28px rgba(0, 0, 0, .10);
+  --shadow: 0 2px 10px rgba(0, 0, 0, .08);
   --accent: linear-gradient(135deg, #3a3a3a 0%, #000000 100%);
   --on-accent: #ffffff;
 
@@ -365,10 +367,11 @@ www/vendor/*.js
   --text: #f7f7f7;
   --muted: #a8a8a8;
   --glass: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04));
-  --glass-strong: linear-gradient(160deg, rgba(44, 44, 44, .94), rgba(14, 14, 14, .94));
+  --bar: rgba(14, 14, 14, .95);
+  --glass-strong: linear-gradient(160deg, #2a2a2a, #0e0e0e);
   --edge: rgba(255, 255, 255, .16);
   --line: rgba(255, 255, 255, .10);
-  --shadow: 0 8px 28px rgba(0, 0, 0, .55);
+  --shadow: 0 2px 10px rgba(0, 0, 0, .45);
   --accent: linear-gradient(135deg, #ffffff 0%, #bdbdbd 100%);
   --on-accent: #0a0a0a;
   color-scheme: dark;
@@ -390,6 +393,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
+  transform: translateZ(0); /* digambar sekali, lalu dipakai ulang GPU */
   background:
     radial-gradient(circle at 92% 8%, var(--orb-1), transparent 38%),
     radial-gradient(circle at 0% 48%, var(--orb-2), transparent 42%),
@@ -407,10 +411,6 @@ h2 { font-size: 15px; margin-bottom: 10px; }
   background: var(--glass);
   border: 1px solid var(--edge);
 }
-.card, .hero, .appbar {
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
 .card, .hero { box-shadow: var(--shadow); }
 
 .appbar {
@@ -420,6 +420,7 @@ h2 { font-size: 15px; margin-bottom: 10px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background: var(--bar);
   border-bottom: 1px solid var(--line);
   padding-top: calc(var(--safe-top) + 10px);
   padding-bottom: 10px;
@@ -437,7 +438,7 @@ main {
   padding: 14px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 96px) calc(var(--safe-left) + 16px);
 }
 
-.icon-btn { width: 40px; height: 40px; flex: none; border-radius: 13px; font-size: 18px; }
+.icon-btn { border-color: var(--line) !important; width: 40px; height: 40px; flex: none; border-radius: 13px; font-size: 18px; }
 .icon-btn:disabled { opacity: .35; }
 /* Ikon emoji dibuat hitam-putih */
 .icon-btn, .emoji { filter: grayscale(1); }
@@ -458,9 +459,21 @@ main {
 .total-all { text-align: center; margin: -4px 0; }
 .total-all b { color: var(--text); }
 
-.segment { display: flex; gap: 4px; padding: 4px; border-radius: 15px; margin-bottom: 12px; }
-.segment button { flex: 1; min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
-.segment button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.segment { position: relative; display: flex; gap: 4px; padding: 4px; border-radius: 15px; margin-bottom: 12px; }
+.segment::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--n, 2) - 1) * 4px) / var(--n, 2));
+  border-radius: 11px;
+  background: var(--accent);
+  transform: translateX(calc(var(--i, 0) * (100% + 4px)));
+  transition: transform .25s var(--ease);
+}
+.segment button { position: relative; flex: 1; min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; transition: color .2s; }
+.segment button[aria-pressed="true"] { color: var(--on-accent); }
 
 .month-bar { display: flex; gap: 8px; }
 .month-bar select, .input { width: 100%; height: 44px; padding: 0 12px; border-radius: 13px; }
@@ -517,8 +530,6 @@ select option { background: var(--bg); color: var(--text); }
   align-items: flex-end;
   justify-content: center;
   background: rgba(0, 0, 0, .45);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 .overlay-center { z-index: 20; align-items: center; padding: 24px; }
 .sheet, .dialog { background: var(--glass-strong); border: 1px solid var(--edge); }
@@ -529,9 +540,8 @@ select option { background: var(--bg); color: var(--text); }
   overflow-y: auto;
   border-radius: 26px 26px 0 0;
   padding: 16px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px);
-  animation: slide-up .18s ease-out;
+  animation: sheet-in .28s var(--ease);
 }
-@keyframes slide-up { from { transform: translateY(40px); opacity: 0; } }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .sheet-head h2 { margin: 0; font-size: 17px; }
 
@@ -569,6 +579,43 @@ select option { background: var(--bg); color: var(--text); }
   color: var(--on-accent);
   box-shadow: var(--shadow);
   text-align: center;
+}
+
+/* ---------- Animasi: hanya transform & opacity agar tetap ringan ---------- */
+:root { --ease: cubic-bezier(.2, .8, .2, 1); }
+
+.overlay { animation: fade-in .2s ease-out; }
+.overlay.closing { pointer-events: none; animation: fade-out .2s ease-in forwards; }
+.overlay.closing .sheet { animation: sheet-out .2s ease-in forwards; }
+.dialog { animation: pop-in .22s var(--ease); }
+.toast { animation: toast-in .25s var(--ease); }
+.toast.closing { animation: toast-out .2s ease-in forwards; }
+
+.icon-btn, .btn, .cat, .fab, .item, .month-bar select { touch-action: manipulation; }
+.icon-btn, .btn, .cat, .fab, .item { transition: transform .12s var(--ease); }
+.icon-btn:active, .btn:active, .cat:active { transform: scale(.95); }
+.fab:active { transform: scale(.9); }
+.item:active { transform: scale(.98); }
+
+/* Grup di luar layar tidak ikut digambar */
+.day { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+.enter { animation: rise .3s var(--ease) backwards; }
+.fresh { animation: rise .45s var(--ease); }
+.more { display: block; width: 100%; margin-top: 14px; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes pop-in { from { transform: scale(.92); opacity: 0; } }
+@keyframes toast-in { from { transform: translateY(16px); opacity: 0; } }
+@keyframes toast-out { to { transform: translateY(16px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 ```
 
@@ -697,6 +744,12 @@ select option { background: var(--bg); color: var(--text); }
   let picked = {}; // pilihan kategori per jenis selama form terbuka
   let historyFilter = 'all';
   let chart = null;
+  let chartSignature = '';
+  const PAGE_SIZE = 40;
+  let historyLimit = PAGE_SIZE;
+  let historyKey = '';
+  let freshId = null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Tampilan ---------- */
   function el(tag, className, text) {
@@ -706,15 +759,37 @@ select option { background: var(--bg); color: var(--text); }
     return node;
   }
 
+  const counters = new Map();
+  function countTo(id, value, format) {
+    const node = $(id);
+    const state = counters.get(id) || { value: 0, frame: 0 };
+    counters.set(id, state);
+    cancelAnimationFrame(state.frame);
+    const from = state.value;
+    if (from === value || reducedMotion.matches || document.hidden) {
+      state.value = value;
+      node.textContent = format(value);
+      return;
+    }
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, Math.max(0, (now - start) / 350));
+      state.value = p === 1 ? value : Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3)));
+      node.textContent = format(state.value);
+      if (p < 1) state.frame = requestAnimationFrame(step);
+    };
+    state.frame = requestAnimationFrame(step);
+  }
+
   function render() {
     const month = transactions.filter((t) => t.date.startsWith(thisMonth()));
     const today = transactions.filter((t) => t.date === todayKey());
-    $('balanceMonth').textContent = money(balance(month));
-    $('incomeMonth').textContent = rupiah(sum(ofType(month, 'income')));
-    $('totalMonth').textContent = rupiah(sum(ofType(month, 'expense')));
-    $('incomeToday').textContent = rupiah(sum(ofType(today, 'income')));
-    $('totalToday').textContent = rupiah(sum(ofType(today, 'expense')));
-    $('balanceAll').textContent = money(balance(transactions));
+    countTo('balanceMonth', balance(month), money);
+    countTo('incomeMonth', sum(ofType(month, 'income')), rupiah);
+    countTo('totalMonth', sum(ofType(month, 'expense')), rupiah);
+    countTo('incomeToday', sum(ofType(today, 'income')), rupiah);
+    countTo('totalToday', sum(ofType(today, 'expense')), rupiah);
+    countTo('balanceAll', balance(transactions), money);
     renderMonthFilter();
     const monthList = transactions.filter((t) => t.date.startsWith(selectedMonth));
     renderChart(monthList);
@@ -723,7 +798,10 @@ select option { background: var(--bg); color: var(--text); }
 
   // Tandai tombol aktif pada pilihan Pengeluaran / Pemasukan / Semua
   function markSegment(id, value) {
-    document.querySelectorAll('#' + id + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+    const buttons = [...document.querySelectorAll('#' + id + ' button')];
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+    $(id).style.setProperty('--n', buttons.length);
+    $(id).style.setProperty('--i', buttons.findIndex((b) => b.dataset.value === value));
   }
 
   function onSegment(id, handler) {
@@ -771,6 +849,10 @@ select option { background: var(--bg); color: var(--text); }
     }));
 
     if (!window.Chart) return; // daftar persentase tetap tampil
+    // Gambar ulang grafik hanya kalau datanya atau warnanya berubah
+    const signature = JSON.stringify(rows.map((r) => [r.id, r.total, r.color]));
+    if (signature === chartSignature) return;
+    chartSignature = signature;
     const data = {
       labels: rows.map((r) => r.name),
       datasets: [{ data: rows.map((r) => r.total), backgroundColor: rows.map((r) => r.color), borderWidth: 0, spacing: rows.length > 1 ? 3 : 0, borderRadius: 4 }]
@@ -785,6 +867,8 @@ select option { background: var(--bg); color: var(--text); }
       data,
       options: {
         maintainAspectRatio: false,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        animation: { duration: reducedMotion.matches ? 0 : 450 },
         cutout: '72%',
         plugins: {
           legend: { display: false },
@@ -802,6 +886,11 @@ select option { background: var(--bg); color: var(--text); }
       .filter((t) => !query || t.note.toLowerCase().includes(query))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
+    const key = selectedMonth + '|' + historyFilter;
+    const animate = key !== historyKey;
+    if (animate) historyLimit = PAGE_SIZE;
+    historyKey = key;
+
     $('searchInfo').hidden = !query;
     $('searchInfo').textContent = list.length + ' hasil · masuk ' + rupiah(sum(ofType(list, 'income'))) +
       ' · keluar ' + rupiah(sum(ofType(list, 'expense')));
@@ -818,13 +907,18 @@ select option { background: var(--bg); color: var(--text); }
     });
 
     const nodes = [];
+    let shown = 0;
     groups.forEach((items, date) => {
+      if (shown >= historyLimit) return;
+      shown += items.length;
+      const day = el('div', 'day' + (animate && nodes.length < 6 ? ' enter' : ''));
+      day.style.animationDelay = nodes.length * 40 + 'ms';
       const head = el('div', 'day-head');
       head.append(el('span', '', dayLabel(date)), el('span', '', money(balance(items))));
       const box = el('div', 'day-list');
       items.forEach((t) => {
         const category = categoryOf(t.type, t.category);
-        const row = el('button', 'item ' + t.type);
+        const row = el('button', 'item ' + t.type + (t.id === freshId ? ' fresh' : ''));
         row.type = 'button';
         const info = el('span', 'info');
         info.append(el('span', '', category.name), el('small', '', t.note || 'Tanpa catatan'));
@@ -832,20 +926,50 @@ select option { background: var(--bg); color: var(--text); }
         row.addEventListener('click', () => openForm(t));
         box.append(row);
       });
-      nodes.push(head, box);
+      day.append(head, box);
+      nodes.push(day);
     });
+    freshId = null;
+    if (shown < list.length) {
+      const more = el('button', 'btn more', 'Tampilkan lebih banyak');
+      more.type = 'button';
+      more.addEventListener('click', () => {
+        historyLimit += PAGE_SIZE;
+        renderHistory(monthList);
+      });
+      nodes.push(more);
+    }
     $('history').replaceChildren(...nodes);
   }
 
   /* ---------- Sheet, dialog, toast ---------- */
-  function openSheet(id) {
+  const isOpen = (id) => !$(id).hidden && !$(id).classList.contains('closing');
+  const hideTimers = {};
+
+  function show(id) {
+    clearTimeout(hideTimers[id]);
+    $(id).classList.remove('closing');
     $(id).hidden = false;
+  }
+
+  function hide(id) {
+    if (!isOpen(id)) return;
+    $(id).classList.add('closing');
+    hideTimers[id] = setTimeout(() => {
+      $(id).hidden = true;
+      $(id).classList.remove('closing');
+    }, 200);
+  }
+
+  function openSheet(id) {
+    show(id);
     document.body.classList.add('locked');
   }
 
   function closeSheets() {
-    $('formSheet').hidden = true;
-    $('dataSheet').hidden = true;
+    clearTimeout(focusTimer);
+    hide('formSheet');
+    hide('dataSheet');
     document.body.classList.remove('locked');
     document.activeElement.blur();
   }
@@ -860,12 +984,12 @@ select option { background: var(--bg); color: var(--text); }
       button.addEventListener('click', () => answer(b.value));
       return button;
     }));
-    $('dialog').hidden = false;
+    show('dialog');
     return new Promise((resolve) => { resolveDialog = resolve; });
   }
 
   function answer(value) {
-    $('dialog').hidden = true;
+    hide('dialog');
     if (resolveDialog) resolveDialog(value);
     resolveDialog = null;
   }
@@ -873,9 +997,9 @@ select option { background: var(--bg); color: var(--text); }
   let toastTimer;
   function toast(message) {
     $('toast').textContent = message;
-    $('toast').hidden = false;
+    show('toast');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3500);
+    toastTimer = setTimeout(() => hide('toast'), 3500);
   }
 
   /* ---------- Form ---------- */
@@ -902,6 +1026,7 @@ select option { background: var(--bg); color: var(--text); }
     selectCategory(categoryOf(type, categoryId || picked[type] || CATEGORIES[type][0].id).id);
   }
 
+  let focusTimer;
   function openForm(transaction) {
     editingId = transaction ? transaction.id : null;
     picked = {};
@@ -913,7 +1038,9 @@ select option { background: var(--bg); color: var(--text); }
     if (transaction) setFormType(transaction.type, transaction.category);
     else setFormType('expense');
     openSheet('formSheet');
-    if (!transaction) $('amount').focus();
+    // Keyboard dimunculkan setelah animasi selesai agar tidak patah-patah
+    clearTimeout(focusTimer);
+    if (!transaction) focusTimer = setTimeout(() => $('amount').focus(), 300);
   }
 
   // Format ribuan saat diketik tanpa membuat kursor loncat
@@ -941,7 +1068,7 @@ select option { background: var(--bg); color: var(--text); }
   let saving = false;
   async function saveForm(event) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !isOpen('formSheet')) return;
     const amount = Number($('amount').value.replace(/\D/g, ''));
     const date = $('date').value;
     if (!amount) return formError('Nominal harus lebih dari 0.');
@@ -965,6 +1092,7 @@ select option { background: var(--bg); color: var(--text); }
       });
       const list = old ? transactions.map((t) => (t.id === old.id ? item : t)) : transactions.concat(item);
       selectedMonth = date.slice(0, 7);
+      freshId = item.id;
       if (commit(list)) {
         closeSheets();
         toast(old ? 'Perubahan disimpan' : TYPE_NAME[item.type] + ' dicatat');
@@ -1093,8 +1221,8 @@ select option { background: var(--bg); color: var(--text); }
     }
     if (plugins.App) {
       plugins.App.addListener('backButton', () => {
-        if (!$('dialog').hidden) answer(null);
-        else if (!$('formSheet').hidden || !$('dataSheet').hidden) closeSheets();
+        if (isOpen('dialog')) answer(null);
+        else if (isOpen('formSheet') || isOpen('dataSheet')) closeSheets();
         else plugins.App.exitApp();
       });
     }
@@ -1114,8 +1242,14 @@ select option { background: var(--bg); color: var(--text); }
     $('btnTheme').addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       localStorage.setItem(THEME_KEY, next);
-      applyTheme(next);
-      render(); // warna grafik mengikuti tema
+      const change = () => {
+        applyTheme(next);
+        if (chart) chart.options.animation = false;
+        render(); // warna grafik mengikuti tema
+        if (chart) chart.options.animation = { duration: reducedMotion.matches ? 0 : 450 };
+      };
+      if (document.startViewTransition && !reducedMotion.matches) document.startViewTransition(change);
+      else change();
     });
     $('btnAdd').addEventListener('click', () => openForm(null));
     $('btnData').addEventListener('click', () => {
@@ -1139,7 +1273,14 @@ select option { background: var(--bg); color: var(--text); }
     };
     $('btnPrevMonth').addEventListener('click', () => step(1));
     $('btnNextMonth').addEventListener('click', () => step(-1));
-    $('search').addEventListener('input', () => renderHistory(transactions.filter((t) => t.date.startsWith(selectedMonth))));
+    let searchTimer;
+    $('search').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        historyLimit = PAGE_SIZE;
+        renderHistory(transactions.filter((t) => t.date.startsWith(selectedMonth)));
+      }, 150);
+    });
 
     $('btnExportJson').addEventListener('click', () => exportFile('json', buildJson(), 'application/json'));
     $('btnExportCsv').addEventListener('click', () => exportFile('csv', buildCsv(), 'text/csv;charset=utf-8'));
@@ -1424,7 +1565,7 @@ npm run apply-native
 
 git init
 git add .
-git commit -m "Catat Uang: pemasukan, pengeluaran, tema hitam putih"
+git commit -m "Catat Uang: lebih ringan dan beranimasi"
 git branch -M main
 git remote add origin https://github.com/USERNAME/catat-uang.git
 git push -u origin main
