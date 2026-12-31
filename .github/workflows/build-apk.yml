@@ -46,4 +46,4 @@ jobs:
       - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: Catat-Uang-v1.0.0.apk
+          files: catat-uang-v1.2.1.apk
